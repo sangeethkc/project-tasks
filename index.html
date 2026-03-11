@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Project Tasks — Learn by Building</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0e1117;
+      --surface: #161b22;
+      --surface-hover: #1c222b;
+      --border: #2a313b;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-dim: rgba(88, 166, 255, 0.12);
+      --green: #3fb950;
+      --green-dim: rgba(63, 185, 80, 0.12);
+      --yellow: #d29922;
+      --yellow-dim: rgba(210, 153, 34, 0.12);
+      --purple: #bc8cff;
+      --purple-dim: rgba(188, 140, 255, 0.12);
+      --radius: 8px;
+      --font: 'Outfit', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 3.5rem 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(88,166,255,0.04) 0%, transparent 100%);
+    }
+    .header__badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+    .header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.5px;
+    }
+    .header p {
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto;
+      font-size: 0.95rem;
+    }
+
+    /* ── Container ── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* ── Level Tabs ── */
+    .level-tabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 2rem 0 0;
+      margin-bottom: 1.5rem;
+    }
+    .level-tab {
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: none;
+      position: relative;
+    }
+    .level-tab.active {
+      background: var(--surface);
+      color: var(--green);
+      border-color: var(--border);
+    }
+    .level-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--surface);
+    }
+    .level-tab.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .level-tab .coming-soon {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      background: var(--yellow-dim);
+      color: var(--yellow);
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    /* ── Level Content Panel ── */
+    .level-panel {
+      border: 1px solid var(--border);
+      border-radius: 0 var(--radius) var(--radius) var(--radius);
+      background: var(--surface);
+      padding: 1.5rem;
+    }
+
+    /* ── Project Tabs ── */
+    .project-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .project-tab {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .project-tab:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .project-tab.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Project Content ── */
+    .project { display: none; }
+    .project.active { display: block; }
+
+    .project__title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .project__desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Sections ── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.6rem;
+    }
+
+    /* ── Folder Structure ── */
+    .folder {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+    .folder span { color: var(--text); }
+
+    /* ── JSON Schema ── */
+    .schema {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text-muted);
+    }
+    .schema .key { color: var(--accent); }
+    .schema .str { color: var(--green); }
+    .schema .comment { color: #545d68; font-style: italic; }
+
+    /* ── Checklist ── */
+    .checklist {
+      list-style: none;
+      margin-bottom: 1.5rem;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.5rem 0;
+      font-size: 0.88rem;
+      border-bottom: 1px solid rgba(42, 49, 59, 0.5);
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist .num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      min-width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── Bonus ── */
+    .bonus {
+      background: var(--purple-dim);
+      border: 1px solid rgba(188, 140, 255, 0.2);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+    }
+    .bonus__title {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+    .bonus ul {
+      list-style: none;
+      font-size: 0.85rem;
+    }
+    .bonus li {
+      padding: 0.2rem 0;
+      color: var(--text-muted);
+    }
+    .bonus li::before {
+      content: '★ ';
+      color: var(--purple);
+    }
+
+    /* ── Footer Tips ── */
+    .tips {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .tips__title {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--yellow);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+    }
+    .tips ul {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .tips li {
+      padding: 0.3rem 0;
+    }
+    .tips li::before {
+      content: '→ ';
+      color: var(--yellow);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .header { padding: 2.5rem 1rem 1.5rem; }
+      .container { padding: 0 1rem 3rem; }
+      .level-panel { padding: 1rem; }
+      .project-tabs { gap: 0.35rem; }
+      .project-tab { font-size: 0.72rem; padding: 0.35rem 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header__badge">// learn by building</div>
+    <h1>Web Project Tasks</h1>
+    <p>Pick a project, follow the checklist, build it from scratch. No frameworks — just HTML, CSS, JavaScript, and a JSON file.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Level Tabs -->
+    <div class="level-tabs">
+      <button class="level-tab active" data-level="beginner">Beginner</button>
+      <button class="level-tab disabled">Intermediate <span class="coming-soon">soon</span></button>
+      <button class="level-tab disabled">Advanced <span class="coming-soon">soon</span></button>
+    </div>
+
+    <!-- Beginner Panel -->
+    <div class="level-panel" id="beginner-panel">
+
+      <!-- Project Tabs -->
+      <div class="project-tabs">
+        <button class="project-tab active" data-project="portfolio">Student Portfolio</button>
+        <button class="project-tab" data-project="recipe">Recipe Book</button>
+        <button class="project-tab" data-project="quiz">Quiz App</button>
+      </div>
+
+      <!-- ════════════════════════════════════ -->
+      <!-- PROJECT 1: Student Portfolio         -->
+      <!-- ════════════════════════════════════ -->
+      <div class="project active" id="portfolio">
+        <div class="project__title">Student Portfolio</div>
+        <div class="project__desc">A personal profile page that loads all content from a JSON file. Change the JSON, the page updates.</div>
+
+        <div class="section-label">Folder Structure</div>
+        <div class="folder">
+          📁 student-portfolio/<br>
+          &nbsp;&nbsp;├── <span>index.html</span><br>
+          &nbsp;&nbsp;├── <span>style.css</span><br>
+          &nbsp;&nbsp;├── <span>script.js</span><br>
+          &nbsp;&nbsp;└── <span>profile.json</span>
+        </div>
+
+        <div class="section-label">JSON Schema</div>
+        <div class="schema">{
+  <span class="key">"name"</span>: <span class="str">"Your Name"</span>,
+  <span class="key">"bio"</span>: <span class="str">"Short intro about yourself"</span>,
+  <span class="key">"avatar"</span>: <span class="str">"https://link-to-photo.jpg"</span>,
+  <span class="key">"skills"</span>: [
+    { <span class="key">"name"</span>: <span class="str">"HTML"</span>, <span class="key">"level"</span>: <span class="str">"Beginner"</span> }
+  ],
+  <span class="key">"projects"</span>: [
+    {
+      <span class="key">"title"</span>: <span class="str">"My First App"</span>,
+      <span class="key">"description"</span>: <span class="str">"What it does"</span>,
+      <span class="key">"image"</span>: <span class="str">"screenshot.png"</span>,
+      <span class="key">"link"</span>: <span class="str">"https://github.com/..."</span>
+    }
+  ],
+  <span class="key">"socialLinks"</span>: [
+    { <span class="key">"platform"</span>: <span class="str">"GitHub"</span>, <span class="key">"url"</span>: <span class="str">"https://..."</span> }
+  ]
+}</div>
+
+        <div class="section-label">Task Checklist</div>
+        <ol class="checklist">
+          <li><span class="num">1</span> Set up the 4 files — index.html, style.css, script.js, profile.json</li>
+          <li><span class="num">2</span> Build the HTML skeleton — use semantic tags: header, nav, main, section, footer</li>
+          <li><span class="num">3</span> Fill profile.json with your own data — name, bio, skills, projects, links</li>
+          <li><span class="num">4</span> In script.js, use fetch() to load profile.json and render all sections into the DOM</li>
+          <li><span class="num">5</span> Style the page — use flexbox for nav and skills, CSS grid for project cards</li>
+          <li><span class="num">6</span> Add media queries so it works on mobile (stack cards, collapse nav)</li>
+          <li><span class="num">7</span> Add interactions — smooth scroll, hover effects, form validation on contact section</li>
+          <li><span class="num">8</span> Push to GitHub and deploy on GitHub Pages</li>
+        </ol>
+
+        <div class="bonus">
+          <div class="bonus__title">Bonus Challenges</div>
+          <ul>
+            <li>Dark / light theme toggle using CSS variables</li>
+            <li>Scroll-based active nav link highlighting</li>
+            <li>A downloadable resume button that links to a PDF</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════ -->
+      <!-- PROJECT 2: Recipe Book                -->
+      <!-- ════════════════════════════════════ -->
+      <div class="project" id="recipe">
+        <div class="project__title">Recipe Book</div>
+        <div class="project__desc">A browsable recipe collection. Filter by category, search by name, click to view the full recipe.</div>
+
+        <div class="section-label">Folder Structure</div>
+        <div class="folder">
+          📁 recipe-book/<br>
+          &nbsp;&nbsp;├── <span>index.html</span><br>
+          &nbsp;&nbsp;├── <span>style.css</span><br>
+          &nbsp;&nbsp;├── <span>script.js</span><br>
+          &nbsp;&nbsp;└── <span>recipes.json</span>
+        </div>
+
+        <div class="section-label">JSON Schema</div>
+        <div class="schema">{
+  <span class="key">"recipes"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="str">1</span>,
+      <span class="key">"name"</span>: <span class="str">"Paneer Butter Masala"</span>,
+      <span class="key">"category"</span>: <span class="str">"Vegetarian"</span>,
+      <span class="key">"image"</span>: <span class="str">"https://link-to-image.jpg"</span>,
+      <span class="key">"prepTime"</span>: <span class="str">"30 mins"</span>,
+      <span class="key">"ingredients"</span>: [
+        <span class="str">"200g paneer"</span>, <span class="str">"2 tomatoes"</span>
+      ],
+      <span class="key">"steps"</span>: [
+        <span class="str">"Heat oil in a pan..."</span>,
+        <span class="str">"Add chopped tomatoes..."</span>
+      ]
+    }
+  ]
+}</div>
+
+        <div class="section-label">Task Checklist</div>
+        <ol class="checklist">
+          <li><span class="num">1</span> Set up the 4 files — index.html, style.css, script.js, recipes.json</li>
+          <li><span class="num">2</span> Add 5-6 recipes to your JSON with different categories (Veg, Non-Veg, Dessert)</li>
+          <li><span class="num">3</span> Build the HTML — a search bar, category filter buttons, and a container for recipe cards</li>
+          <li><span class="num">4</span> Fetch recipes.json and render each recipe as a card (image, name, category, prep time)</li>
+          <li><span class="num">5</span> Add category filter — clicking a button shows only recipes of that category</li>
+          <li><span class="num">6</span> Add search — filter cards in real-time as the user types in the search bar</li>
+          <li><span class="num">7</span> Add a detail view — clicking a card shows full ingredients and steps (modal or new section)</li>
+          <li><span class="num">8</span> Style everything — card layout with grid, hover effects, responsive for mobile</li>
+        </ol>
+
+        <div class="bonus">
+          <div class="bonus__title">Bonus Challenges</div>
+          <ul>
+            <li>Favorites list using localStorage — heart icon on each card</li>
+            <li>Print-friendly view for a single recipe (use @media print)</li>
+            <li>Clickable ingredient checklist in the detail view</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════ -->
+      <!-- PROJECT 3: Quiz App                   -->
+      <!-- ════════════════════════════════════ -->
+      <div class="project" id="quiz">
+        <div class="project__title">Quiz App</div>
+        <div class="project__desc">A multiple-choice quiz that loads questions from JSON, tracks score, and shows results at the end.</div>
+
+        <div class="section-label">Folder Structure</div>
+        <div class="folder">
+          📁 quiz-app/<br>
+          &nbsp;&nbsp;├── <span>index.html</span><br>
+          &nbsp;&nbsp;├── <span>style.css</span><br>
+          &nbsp;&nbsp;├── <span>script.js</span><br>
+          &nbsp;&nbsp;└── <span>questions.json</span>
+        </div>
+
+        <div class="section-label">JSON Schema</div>
+        <div class="schema">{
+  <span class="key">"questions"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="str">1</span>,
+      <span class="key">"question"</span>: <span class="str">"What does HTML stand for?"</span>,
+      <span class="key">"options"</span>: [
+        <span class="str">"Hyper Text Markup Language"</span>,
+        <span class="str">"Hot Mail"</span>,
+        <span class="str">"How To Make Lasagna"</span>,
+        <span class="str">"Hyperlinks Text Mark Language"</span>
+      ],
+      <span class="key">"correctAnswer"</span>: <span class="str">0</span>,  <span class="comment">// index of correct option</span>
+      <span class="key">"explanation"</span>: <span class="str">"HTML = Hyper Text Markup Language"</span>
+    }
+  ]
+}</div>
+
+        <div class="section-label">Task Checklist</div>
+        <ol class="checklist">
+          <li><span class="num">1</span> Set up the 4 files — index.html, style.css, script.js, questions.json</li>
+          <li><span class="num">2</span> Add 8-10 questions to your JSON — use topics you're studying (CS basics, web dev, etc.)</li>
+          <li><span class="num">3</span> Build the HTML — a start screen, question display area, option buttons, and a results section</li>
+          <li><span class="num">4</span> Fetch questions.json and show one question at a time with its options</li>
+          <li><span class="num">5</span> Handle answer selection — highlight correct/wrong, show explanation, then move to next</li>
+          <li><span class="num">6</span> Track the score in a JS variable, show progress (e.g., "Question 3 of 10")</li>
+          <li><span class="num">7</span> Show a results screen at the end — total score, percentage, and a restart button</li>
+          <li><span class="num">8</span> Style it — clean card layout, color feedback for correct/wrong, transitions between questions</li>
+        </ol>
+
+        <div class="bonus">
+          <div class="bonus__title">Bonus Challenges</div>
+          <ul>
+            <li>Countdown timer per question (e.g., 15 seconds)</li>
+            <li>Shuffle question and option order on each attempt</li>
+            <li>Score history saved in localStorage with date and time</li>
+          </ul>
+        </div>
+      </div>
+
+    </div><!-- /level-panel -->
+
+    <!-- Tips -->
+    <div class="tips">
+      <div class="tips__title">General Tips</div>
+      <ul>
+        <li>Use browser DevTools (F12) — inspect elements, check console for errors, test responsiveness</li>
+        <li>Commit to git after every checklist item — build the habit early</li>
+        <li>Don't copy-paste code blindly — type it out, understand what each line does</li>
+        <li>Deploy on GitHub Pages — a live link is worth more than code on your laptop</li>
+        <li>When stuck, read MDN Web Docs — it's the best reference for HTML, CSS, and JS</li>
+      </ul>
+    </div>
+
+  </div><!-- /container -->
+
+  <script>
+    // ── Project Tabs ──
+    const projectTabs = document.querySelectorAll('.project-tab');
+    const projects = document.querySelectorAll('.project');
+
+    projectTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        projectTabs.forEach(t => t.classList.remove('active'));
+        projects.forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.project).classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>
